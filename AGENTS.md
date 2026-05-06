@@ -43,7 +43,15 @@ Tool naming: every exposed tool is prefixed `schwab_` (see README for the full l
 
 ## OAuth / Local Callback
 
-The redirect URI must be a `127.0.0.1` URL whose port is free and matches what is configured in the Schwab developer portal. Default is `http://127.0.0.1:51733/callback`. The login flow's HTTP listener is bound from that URL — changing the env var changes the bind address.
+Schwab requires HTTPS redirect URIs, so the default `SCHWAB_REDIRECT_URI` is `https://schwab-mcp.localhost/callback` and the server is meant to run behind [portless.sh](https://portless.sh), which terminates TLS at `:443` and proxies to `127.0.0.1:$PORT`. The server has no built-in TLS.
+
+Bind resolution in `src/config.ts` `sharedConfig()`:
+
+- HTTPS redirect URI → bind host defaults to `127.0.0.1`, bind port defaults to `process.env.PORT` (set by portless).
+- HTTP redirect URI (e.g. `http://127.0.0.1:51733/callback`, the loopback exception) → bind derives from the parsed URI host/port.
+- `SCHWAB_CALLBACK_BIND_HOST` / `SCHWAB_CALLBACK_BIND_PORT` always override.
+
+If a login is attempted with an HTTPS redirect URI but no resolvable bind port (no `PORT`, no override), `waitForAuthorizationCode()` throws an actionable error instead of silently trying to bind 443.
 
 ## Tests
 

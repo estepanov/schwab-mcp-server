@@ -121,9 +121,19 @@ export class SchwabAuth {
 
   private async waitForAuthorizationCode(expectedState: string, timeoutMs: number): Promise<string> {
     const redirectUrl = new URL(this.config.redirectUri);
-    const port = Number(redirectUrl.port || (redirectUrl.protocol === "https:" ? 443 : 80));
-    const hostname = redirectUrl.hostname;
+    const hostname = this.config.callbackBindHost ?? redirectUrl.hostname;
     const callbackPath = redirectUrl.pathname || "/";
+
+    let port = this.config.callbackBindPort;
+    if (port === undefined) {
+      if (redirectUrl.protocol === "https:") {
+        throw new Error(
+          `Cannot bind a local OAuth listener for ${this.config.redirectUri}: HTTPS redirect URIs require a TLS-terminating proxy. ` +
+            "Run via portless.sh (which sets PORT) or set SCHWAB_CALLBACK_BIND_PORT to the upstream HTTP port.",
+        );
+      }
+      port = Number(redirectUrl.port || 80);
+    }
 
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {

@@ -57,15 +57,28 @@ Fill in:
 ```bash
 SCHWAB_CLIENT_ID=your-app-client-id
 SCHWAB_CLIENT_SECRET=your-app-client-secret
-SCHWAB_REDIRECT_URI=http://127.0.0.1:51733/callback
+# Default — leave as-is unless you know you need a different callback.
+SCHWAB_REDIRECT_URI=https://schwab-mcp.localhost/callback
 ```
 
-In the Schwab developer portal, configure the app callback URL to match `SCHWAB_REDIRECT_URI`.
+Schwab requires HTTPS redirect URIs, so the default callback is `https://schwab-mcp.localhost/callback`. Register that exact URL as the callback in the Schwab developer portal.
+
+### HTTPS via portless.sh
+
+This server has no built-in TLS; it relies on [portless.sh](https://portless.sh) (or any equivalent reverse proxy) to terminate TLS at `https://<name>.localhost:443` and proxy to `http://127.0.0.1:$PORT`. Install portless once, then launch the MCP server through it:
+
+```bash
+portless schwab-mcp bun run src/index.ts
+```
+
+When `SCHWAB_REDIRECT_URI` is HTTPS (the default), the OAuth listener automatically binds to `127.0.0.1` on `$PORT` (which portless injects). No further configuration is needed.
+
+If you're using a different proxy or want to override the bind address explicitly, set `SCHWAB_CALLBACK_BIND_HOST` and/or `SCHWAB_CALLBACK_BIND_PORT`. If you want to bypass HTTPS entirely (only valid for `127.0.0.1` redirects, which Schwab permits as a loopback exception), set `SCHWAB_REDIRECT_URI=http://127.0.0.1:51733/callback` — the bind will then derive directly from the URI.
 
 ## Run Locally
 
 ```bash
-bun run src/index.ts
+portless schwab-mcp bun run src/index.ts
 ```
 
 The server speaks MCP over stdio, so it is meant to be launched by an MCP client rather than used directly in a browser.
@@ -78,12 +91,11 @@ Example MCP server entry:
 {
   "mcpServers": {
     "schwab": {
-      "command": "bun",
-      "args": ["run", "~/schwab-mcp-server/src/index.ts"],
+      "command": "portless",
+      "args": ["schwab-mcp", "bun", "run", "~/schwab-mcp-server/src/index.ts"],
       "env": {
         "SCHWAB_CLIENT_ID": "your-app-client-id",
-        "SCHWAB_CLIENT_SECRET": "your-app-client-secret",
-        "SCHWAB_REDIRECT_URI": "http://127.0.0.1:51733/callback"
+        "SCHWAB_CLIENT_SECRET": "your-app-client-secret"
       }
     }
   }
