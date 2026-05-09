@@ -2,6 +2,15 @@
 
 Local Bun-powered MCP server for read-only Charles Schwab Trader API and Market Data API access.
 
+## Disclaimer
+
+This is an independent, unofficial project. It is **not affiliated with, endorsed by, or sponsored by Charles Schwab & Co., Inc.** "Schwab" and related marks belong to their respective owners.
+
+- **Read-only by design.** Order placement, replacement, and cancellation are intentionally not exposed. Even so, you are running this against your own brokerage account at your own risk. The authors accept no liability for any losses, missed trades, incorrect data, downtime, or other damages arising from use of this software.
+- **No warranty.** The software is provided "as is", without warranty of any kind. Nothing here is financial, investment, tax, or legal advice.
+- **Your responsibility to comply.** Use of the Schwab APIs is governed by Schwab's developer agreement, API terms of service, and data-use restrictions. You are responsible for reading and complying with those terms, including any limits on storage, redistribution, or display of market data and account information. Do not share API responses, account data, or tokens publicly.
+- **Credentials stay local.** This server stores OAuth tokens on your local filesystem. Protect your `.env`, your token file, and your machine accordingly.
+
 ## What It Exposes
 
 Auth tools:
