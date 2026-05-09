@@ -73,29 +73,46 @@ portless schwab-mcp bun run src/index.ts
 
 When `SCHWAB_REDIRECT_URI` is HTTPS (the default), the OAuth listener automatically binds to `127.0.0.1` on `$PORT` (which portless injects). No further configuration is needed.
 
-If you're using a different proxy or want to override the bind address explicitly, set `SCHWAB_CALLBACK_BIND_HOST` and/or `SCHWAB_CALLBACK_BIND_PORT`. If you want to bypass HTTPS entirely (only valid for `127.0.0.1` redirects, which Schwab permits as a loopback exception), set `SCHWAB_REDIRECT_URI=http://127.0.0.1:51733/callback` — the bind will then derive directly from the URI.
+You will need to run portless with this first:
 
-## Run Locally
-
-```bash
-portless schwab-mcp bun run src/index.ts
+```sh
+portless alias schwab-mcp 51733
 ```
 
-The server speaks MCP over stdio, so it is meant to be launched by an MCP client rather than used directly in a browser.
 
-## Cursor MCP Config
+## MCP Config
 
-Example MCP server entry:
+
+Example MCP server entry for Codex in `config.toml`:
+
+```
+
+[mcp_servers.schwab]
+command = "/Users/coolest-user-in-the-world/.bun/bin/bun"
+args = ["run", "src/index.ts"]
+cwd = "/Users/coolest-user-in-the-world/Projects/shwabe/schwab-mcp-server"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+
+[mcp_servers.schwab.env]
+SCHWAB_REDIRECT_URI = "https://schwab-mcp.localhost/callback"
+SCHWAB_CALLBACK_BIND_HOST = "127.0.0.1"
+SCHWAB_CALLBACK_BIND_PORT = "51733"
+```
+
+Example MCP server entry for Claude in `settings.json`:
 
 ```json
 {
   "mcpServers": {
     "schwab": {
-      "command": "portless",
-      "args": ["schwab-mcp", "bun", "run", "~/schwab-mcp-server/src/index.ts"],
+      "command": "/Users/coolest-user-in-the-world/.bun/bin/bun",
+      "args": ["run", "src/index.ts"],
+      "cwd": "/Users/coolest-user-in-the-world/Projects/shwabe/schwab-mcp-server",
       "env": {
-        "SCHWAB_CLIENT_ID": "your-app-client-id",
-        "SCHWAB_CLIENT_SECRET": "your-app-client-secret"
+        "SCHWAB_REDIRECT_URI": "https://schwab-mcp.localhost/callback",
+        "SCHWAB_CALLBACK_BIND_HOST": "127.0.0.1",
+        "SCHWAB_CALLBACK_BIND_PORT": "51733"
       }
     }
   }

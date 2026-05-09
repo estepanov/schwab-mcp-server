@@ -3,7 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 import { SchwabAuth } from "./auth/schwabAuth.js";
-import { loadConfigForStatus } from "./config.js";
+import { loadConfig } from "./config.js";
 import { SchwabHttpClient } from "./schwab/httpClient.js";
 import { MarketDataClient } from "./schwab/marketDataClient.js";
 import { TraderClient } from "./schwab/traderClient.js";
@@ -12,7 +12,7 @@ import { registerMarketDataTools } from "./tools/marketDataTools.js";
 import { registerTraderTools } from "./tools/traderTools.js";
 
 export function createSchwabMcpServer(): McpServer {
-  const config = loadConfigForStatus();
+  const config = loadConfig({ requireCredentials: false });
   const auth = new SchwabAuth(config);
   const http = new SchwabHttpClient(config, auth);
 
